@@ -606,7 +606,281 @@ h1 .ln > span { display: block; transform: translateY(112%); }
 .plan { cursor: grab; } .plan.grabbing { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .devfx, .devdash rect { animation: none; } }
 
+/* =========================================================
+   3 · problem variants. Pick one with the switcher at the bottom of the page.
+   Current = the original section (#problem). A · Alert storm, B · Cross-section, C · Together.
+   Only the chosen one is laid out; the others collapse to zero height.
+   ========================================================= */
+html:not([data-prob="current"]) #problem, .pv { height: 0; overflow: hidden; visibility: hidden; }
+html[data-prob="a"] .pv[data-pv="a"], html[data-prob="a2"] .pv[data-pv="a2"], html[data-prob="a3"] .pv[data-pv="a3"], html[data-prob="a4"] .pv[data-pv="a4"],
+html[data-prob="b"] .pv[data-pv="b"], html[data-prob="c"] .pv[data-pv="c"] { height: auto; overflow: visible; visibility: visible; }
+.pv { position: relative; }
+.pv-track { position: relative; }
+.pv-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.pv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.swapx { display: grid; }
+.swapx > * { grid-area: 1 / 1; transition: opacity .5s, transform .8s var(--ease), filter .6s; }
+.swapx > .t2 { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+.is-fixed .swapx > .t1 { opacity: 0; transform: translateY(-16px); filter: blur(6px); }
+.is-fixed .swapx > .t2 { opacity: 1; transform: none; filter: none; }
+.pv-in { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.pv.entered .pv-in { opacity: 1; transform: none; }
+.pv-live { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t12); font-weight: 500; color: var(--ok); }
+.pv-live i { width: 6px; height: 6px; border-radius: 50%; background: #22C27A; box-shadow: 0 0 0 3px var(--ok-bg); }
+
+/* ---------- A1 · Alert storm: every maker app shouts at once, Olivaw folds them into one calm card ---------- */
+.pva .pv-track { height: 500vh; }
+.pva .pv-stage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); padding: 104px var(--pad) var(--s4); }
+.pva .pv-stage::before { content: ""; position: absolute; inset: 0 0 0 38%; background: radial-gradient(60% 55% at 55% 50%, var(--mist) 0%, rgba(239,243,248,0) 72%); pointer-events: none; }
+.pva-copy { grid-column: 1 / span 5; align-self: center; position: relative; z-index: 5; display: flex; flex-direction: column; gap: var(--s4); padding-bottom: 24px; }
+.pva-h { font-size: var(--t56); }
+.pva-claim { font-weight: 300; font-size: var(--t24); line-height: 1.38; letter-spacing: -0.018em; max-width: 31ch; }
+.pva-claim .t1 { color: #B9C2CF; }
+.pva-claim .s { transition: color .5s; }
+.pva-claim .s.lit { color: var(--ink); }
+.pva-claim b { font-weight: 400; transition: color .5s; }
+.pva-claim .s.lit b { color: var(--blue); }
+.pva-claim .t2 { color: var(--ink); align-self: start; }
+.pva-meter { font-size: var(--t14); color: var(--slate); }
+.pva-meter .mt { display: inline-flex; align-items: center; gap: 10px; }
+.pva-meter .mt > i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--alert); box-shadow: 0 0 0 4px var(--alert-bg); }
+.pva-meter .t2 > i { background: #22C27A; box-shadow: 0 0 0 4px var(--ok-bg); }
+.pva-meter b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pva-field { grid-column: 6 / span 7; position: relative; z-index: 2; }
+.tst { --tw: 304px; position: absolute; left: calc(var(--x) * (100% - var(--tw))); top: calc(var(--y) * (100% - 84px)); width: var(--tw); display: flex; gap: 12px; padding: 11px 14px 12px 11px; border-radius: 16px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 1px 0 rgba(7,20,38,.03), 0 26px 44px -30px rgba(7,20,38,.5); opacity: 0; will-change: transform, opacity; }
+.tst::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: #fff; opacity: calc(var(--age, 0) * .45); pointer-events: none; }
+.tst .ic { width: 40px; height: 40px; flex: none; border-radius: 11px; background: radial-gradient(90% 80% at 50% 100%, #fff, color-mix(in srgb, var(--c) 16%, #fff)); display: grid; place-items: end center; overflow: hidden; color: var(--c); }
+.tst .ic img { height: 36px; width: auto; max-width: 34px; object-fit: contain; margin-bottom: 1px; }
+.tst .ic svg { width: 18px; height: 18px; align-self: center; }
+.tst .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.tst small { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--slate); white-space: nowrap; }
+.tst small i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.tst small b { font-weight: 500; color: var(--ink); }
+.tst small em { margin-left: auto; font-style: normal; color: var(--quiet); }
+.tst strong { margin-top: 3px; font-size: var(--t14); font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tst .d { margin-top: 1px; font-size: 12.5px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pva-ol { position: absolute; z-index: 4; inset: 0; margin: auto; width: min(430px, 100%); height: max-content; padding: 8px; border-radius: 24px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 60px 100px -50px rgba(0,52,130,.5), 0 0 0 8px rgba(233,239,247,.65); opacity: 0; transform-origin: 50% 55%; }
+.ol-top { display: flex; align-items: center; gap: 10px; padding: 12px 12px 14px; font-size: var(--t14); }
+.ol-top svg { width: 22px; height: 22px; }
+.ol-top b { font-weight: 500; }
+.ol-top > span:not(.pv-live) { color: var(--slate); }
+.ol-top .pv-live { margin-left: auto; }
+.ol-body { border-radius: 16px; background: var(--bg-2); padding: 2px 16px; }
+.ol-row { display: flex; gap: 12px; padding: 14px 0; opacity: 0; }
+.ol-row + .ol-row { border-top: 1px solid var(--hair); }
+.ol-row .ck { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
+.ol-row .ck svg { width: 14px; height: 14px; }
+.ol-row small { display: block; font-size: var(--t12); font-weight: 500; color: var(--ok); }
+.ol-row p { margin-top: 2px; font-size: var(--t14); line-height: 1.45; color: var(--ink); }
+.ol-foot { display: flex; justify-content: space-between; padding: 12px 12px 6px; font-size: var(--t12); color: var(--slate); }
+.ol-foot b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---------- A2 · Vortex: alerts fill the whole screen around a centred headline, then spiral into the Olivaw mark ---------- */
+.pva2 .pv-track { height: 520vh; }
+.pvv-field { position: absolute; inset: 0; z-index: 1; }
+.pvv-field .tst { left: 0; top: 0; }
+.pvv-veil { position: absolute; z-index: 2; left: 50%; top: 40px; width: min(1180px, 92vw); height: 52%; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, #fff 52%, rgba(255,255,255,0) 100%); pointer-events: none; }
+.pvv-copy { position: absolute; z-index: 3; left: 0; right: 0; top: 118px; display: flex; flex-direction: column; align-items: center; gap: var(--s3); text-align: center; padding: 0 var(--pad); }
+.pvv-copy .h2 { justify-items: center; }
+.pvv-hub { position: absolute; z-index: 4; left: 50%; top: 58%; width: 104px; height: 104px; border-radius: 30px; background: #fff; display: grid; place-items: center; box-shadow: 0 40px 80px -26px rgba(0,108,245,.6), 0 0 0 1px rgba(7,20,38,.06); opacity: 0; }
+.pvv-hub svg { width: 50px; height: 50px; }
+.pvv-hub::before, .pvv-hub::after { content: ""; position: absolute; inset: -16px; border-radius: 40px; border: 1px solid rgba(0,108,245,.3); animation: hubping 2.6s var(--ease) infinite; }
+.pvv-hub::after { animation-delay: 1.3s; }
+.pvv-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 76px; width: min(760px, 90vw); margin: 0 auto; display: grid; text-align: center; }
+.pvv-cap p { grid-area: 1 / 1; align-self: end; justify-self: center; text-wrap: balance; max-width: 30ch; font-weight: 300; font-size: var(--t24); line-height: 1.35; letter-spacing: -0.018em; color: var(--ink); padding: 10px 22px; border-radius: 99px; background: rgba(255,255,255,.88); box-shadow: 0 0 40px 20px rgba(255,255,255,.88); opacity: 0; transform: translateY(18px); filter: blur(6px); transition: opacity .55s, transform .8s var(--ease), filter .6s; }
+.pvv-cap p b { font-weight: 400; color: var(--blue); }
+.pvv-cap p.on { opacity: 1; transform: none; filter: none; }
+.pvv-cap p.past { opacity: 0; transform: translateY(-16px); filter: blur(6px); }
+.pvv-fixed { position: absolute; z-index: 3; left: 0; right: 0; bottom: 64px; width: min(1080px, calc(100% - 2 * var(--pad))); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gut); }
+.pvv-fixed > div { display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; padding-top: 18px; border-top: 1px solid var(--hair-2); opacity: 0; }
+.pvv-fixed .ck { grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
+.pvv-fixed .ck svg { width: 14px; height: 14px; }
+.pvv-fixed small { font-size: var(--t12); font-weight: 500; color: var(--ok); }
+.pvv-fixed p { margin-top: 2px; font-size: var(--t16); line-height: 1.45; color: var(--ink); text-wrap: balance; }
+
+/* ---------- A3 · Five apps: one column per maker app; at the fix they slide together into one Olivaw column ---------- */
+.pva3 .pv-track { height: 500vh; }
+.pva3 .pv-stage { display: flex; flex-direction: column; padding: 108px var(--pad) 28px; }
+.pvl-top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; }
+.pvl-top .h2 { grid-column: 1 / span 6; }
+.pvl-side { grid-column: 8 / span 5; display: flex; flex-direction: column; gap: var(--s2); }
+.pvl-side .pva-claim { font-size: var(--t18); line-height: 1.5; max-width: 44ch; }
+.pvl-board { position: relative; flex: 1; min-height: 0; margin-top: var(--s4); }
+.pvl-lane { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; }
+.pvl-lane .lh { display: flex; align-items: center; gap: 10px; overflow: hidden; padding: 0 0 14px; border-bottom: 1px solid var(--hair-2); }
+.pvl-lane .ic { width: 34px; height: 34px; flex: none; border-radius: 10px; box-shadow: 0 0 0 2px #fff, 0 8px 16px -10px rgba(7,20,38,.4); background: radial-gradient(90% 80% at 50% 100%, #fff, color-mix(in srgb, var(--c) 16%, #fff)); display: grid; place-items: end center; overflow: hidden; color: var(--c); }
+.pvl-lane .ic img { height: 30px; width: auto; max-width: 28px; object-fit: contain; margin-bottom: 1px; }
+.pvl-lane .ic svg { width: 16px; height: 16px; align-self: center; }
+.pvl-lane .tx { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.pvl-lane .tx b { font-size: var(--t14); font-weight: 500; white-space: nowrap; }
+.pvl-lane .tx em { font-style: normal; font-size: var(--t12); color: var(--slate); }
+.pvl-lane .ct { margin-left: auto; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center; font-size: var(--t12); font-weight: 500; font-variant-numeric: tabular-nums; background: var(--mist); color: var(--slate); transition: background .3s, color .3s; }
+.pvl-lane .ct.hot { background: var(--alert); color: #fff; }
+.pvl-lane .lb { position: relative; flex: 1; margin-top: 12px; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.lrow { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; border-radius: 14px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 16px 30px -24px rgba(7,20,38,.45); opacity: 0; }
+.lrow strong { font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow span { margin-top: 2px; font-size: var(--t12); color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pvl-ol { position: absolute; top: 0; padding: 8px; border-radius: 24px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 60px 100px -50px rgba(0,52,130,.5), 0 0 0 8px rgba(233,239,247,.65); opacity: 0; }
+.pvl-ol .ol-row { opacity: 0; }
+
+/* ---------- A4 · Phone: one on-call phone takes every app's alert, then Olivaw clears the screen ---------- */
+.pva4 .pv-track { height: 480vh; }
+.pva4 .pv-stage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); padding: 96px var(--pad) 28px; }
+.pva4 .pv-stage::before { content: ""; position: absolute; inset: 0 0 0 45%; background: radial-gradient(45% 55% at 50% 52%, var(--blue-50) 0%, rgba(237,244,255,0) 70%); pointer-events: none; }
+.pvp-wrap { grid-column: 7 / span 6; position: relative; z-index: 2; display: grid; place-items: center; }
+.pvp-phone { position: relative; height: min(740px, calc(100vh - 140px)); aspect-ratio: .49; padding: 11px; border-radius: 60px; background: linear-gradient(150deg, #24344C 0%, #0B1729 45%, #071426 100%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), 0 0 0 1px rgba(7,20,38,.25), 0 80px 120px -60px rgba(7,20,38,.6), 0 40px 70px -50px rgba(0,52,130,.45); will-change: transform; }
+.pvp-island { position: absolute; z-index: 5; top: 23px; left: 50%; width: 98px; height: 28px; margin-left: -49px; border-radius: 20px; background: #03080F; }
+.pvp-screen { position: relative; height: 100%; border-radius: 49px; overflow: hidden; background: radial-gradient(110% 60% at 20% 0%, #FFFFFF 0%, rgba(255,255,255,0) 62%), linear-gradient(172deg, #EEF4FC 0%, #D9E9FE 52%, #B9D3FA 100%); }
+.pvp-clock { padding-top: 70px; text-align: center; color: var(--ink); }
+.pvp-clock span { font-size: 13px; font-weight: 500; color: var(--slate); }
+.pvp-clock b { display: block; margin-top: 2px; font-weight: 300; font-size: clamp(58px, 6.4vh, 76px); line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.pvp-list { position: absolute; left: 12px; right: 12px; top: 196px; bottom: 0; }
+.pn { position: absolute; left: 0; right: 0; top: 0; height: 72px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 20px; background: rgba(255,255,255,.93); box-shadow: 0 12px 26px -18px rgba(7,20,38,.4); transform-origin: 50% 0; opacity: 0; }
+.pn .ic, .pn .tx { transition: opacity .3s; }
+.pn.tuck .ic, .pn.tuck .tx { opacity: 0; }
+.pn .ic { width: 34px; height: 34px; flex: none; border-radius: 10px; background: radial-gradient(90% 80% at 50% 100%, #fff, color-mix(in srgb, var(--c) 18%, #fff)); display: grid; place-items: end center; overflow: hidden; color: var(--c); }
+.pn .ic img { height: 30px; width: auto; max-width: 28px; object-fit: contain; margin-bottom: 1px; }
+.pn .ic svg { width: 16px; height: 16px; align-self: center; }
+.pn .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.pn small { display: flex; font-size: 11px; color: var(--slate); }
+.pn small b { font-weight: 500; color: var(--ink); }
+.pn small em { margin-left: auto; font-style: normal; color: var(--quiet); }
+.pn strong { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn .tx > span { font-size: 12px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pvp-ol { position: absolute; z-index: 30; left: 12px; right: 12px; top: 196px; padding: 14px 14px 10px; border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 30px 50px -30px rgba(0,52,130,.5); opacity: 0; transform-origin: 50% 0; }
+.pvp-ol .ph { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pvp-ol .ph svg { width: 20px; height: 20px; }
+.pvp-ol .ph b { font-weight: 500; }
+.pvp-ol .ph em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--quiet); }
+.pvp-ol .pr { display: flex; gap: 10px; padding: 11px 0; opacity: 0; }
+.pvp-ol .pr + .pr, .pvp-ol .ph + .pr { border-top: 1px solid var(--hair); }
+.pvp-ol .ph + .pr { margin-top: 10px; }
+.pvp-ol .ck { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
+.pvp-ol .ck svg { width: 12px; height: 12px; }
+.pvp-ol small { display: block; font-size: 11px; font-weight: 500; color: var(--ok); }
+.pvp-ol p { margin-top: 1px; font-size: 13px; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.pvp-ol .pf { padding-top: 10px; border-top: 1px solid var(--hair); font-size: 11px; color: var(--slate); }
+.pvp-ol .pf b { color: var(--ink); font-weight: 500; }
+
+/* ---------- B · Cross-section: the building drawn in section, every robot wired to its own cloud ---------- */
+.pvb .pv-track { height: 500vh; }
+.pvb .pv-stage { padding: 92px var(--pad) 20px; }
+.pvb-panel { position: relative; height: 100%; border-radius: 28px; overflow: hidden; color: #fff; background: radial-gradient(80% 70% at 75% 12%, #12305A 0%, rgba(18,48,90,0) 68%), linear-gradient(180deg, #0A1B33 0%, #071426 100%); display: grid; grid-template-columns: minmax(300px, 30%) minmax(0, 1fr); box-shadow: 0 40px 90px -50px rgba(7,20,38,.7); }
+.pvb-copy { position: relative; z-index: 2; padding: clamp(28px, 3vw, 44px); display: flex; flex-direction: column; border-right: 1px solid rgba(214,228,255,.1); }
+.pvb-copy .h2 { font-size: clamp(30px, 2.9vw, 44px); line-height: 1.06; letter-spacing: -0.032em; }
+.pvb-copy .h2 .ac { color: var(--blue-300); }
+.pvb-copy .lede { margin-top: var(--s3); font-size: var(--t16); color: #A9B8CE; max-width: 34ch; }
+.pvb-list { list-style: none; margin-top: auto; }
+.pvb-list li + li { border-top: 1px solid rgba(214,228,255,.1); }
+.pvb-list button { width: 100%; padding: 16px 0 17px; display: grid; gap: 3px; opacity: .4; transition: opacity .45s; }
+.pvb-list li.on button, .pvb-list button:hover { opacity: 1; }
+.pvb-list small { display: grid; font-size: var(--t12); font-weight: 500; color: #FF9B66; }
+.pvb-list small > span { grid-area: 1 / 1; transition: opacity .4s; }
+.pvb-list small .t2 { opacity: 0; color: #6FE0A8; }
+.pvb.is-fixed .pvb-list small .t1 { opacity: 0; } .pvb.is-fixed .pvb-list small .t2 { opacity: 1; }
+.pvb-list b { font-size: var(--t18); font-weight: 500; letter-spacing: -0.015em; }
+.pvb-list .bad, .pvb-list .good { font-size: var(--t14); color: #A9B8CE; line-height: 1.45; }
+.pvb-list .good, .pvb.is-fixed .pvb-list .bad { display: none; } .pvb.is-fixed .pvb-list .good { display: block; }
+.pvb-dw { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 22px 28px 22px; background-image: linear-gradient(rgba(214,228,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(214,228,255,.035) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
+.pvb-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: rgba(214,228,255,.5); }
+.pvb-svgwrap { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
+.pvb-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pvb-svg .b-ln { fill: none; stroke: rgba(214,228,255,.46); stroke-width: 1.2; }
+.pvb-svg .b-lnf { fill: none; stroke: rgba(214,228,255,.18); stroke-width: 1; stroke-dasharray: 6 5; }
+.pvb-svg .b-slab { fill: rgba(214,228,255,.06); stroke: rgba(214,228,255,.46); stroke-width: 1.2; }
+.pvb-svg .b-dim { font-family: var(--mono); font-size: 11px; fill: rgba(214,228,255,.5); }
+.pvb-svg .b-lbl { font-family: var(--f); font-size: 12px; fill: rgba(214,228,255,.66); }
+.pvb-svg .b-rid { font-family: var(--mono); font-size: 10.5px; fill: rgba(214,228,255,.8); }
+.pvb-svg .b-wire { fill: none; stroke-width: 1.4; stroke-linecap: round; }
+.pvb-svg .b-cl rect { fill: rgba(10,27,51,.92); stroke: rgba(214,228,255,.28); stroke-width: 1; transition: stroke .4s; }
+.pvb-svg .b-cl text { font-family: var(--f); font-size: 12px; fill: #D6E4FF; }
+.pvb-svg .b-cl.b-hot rect { stroke: #FF7A3D; }
+.pvb-svg .b-bdg circle { fill: var(--alert); } .pvb-svg .b-bdg text { font-family: var(--f); font-size: 10.5px; font-weight: 600; fill: #fff; }
+.pvb-svg .b-ol path { fill: none; stroke: var(--blue-300); stroke-width: 2; stroke-linecap: round; }
+.pvb-svg .b-ol .b-glow { stroke: var(--blue); stroke-width: 9; opacity: .45; filter: url(#pvbBlur); }
+.pvb-svg .b-halo { fill: none; stroke: var(--blue-300); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: pvbHalo 2.6s var(--ease) infinite; }
+@keyframes pvbHalo { from { transform: scale(1); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
+.pvb-mk { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px 5px 5px; border-radius: 99px; background: #fff; color: var(--alert); font: 500 12px/1.2 var(--f); white-space: nowrap; box-shadow: 0 0 0 4px rgba(226,86,15,.2); }
+.pvb-mk span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--alert); color: #fff; font-size: 12px; font-weight: 600; }
+.pvb-mkfo { overflow: visible; }
+.pvb-mkfo div { display: flex; justify-content: center; }
+.pvb-tb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; border: 1px solid rgba(214,228,255,.14); border-radius: 14px; background: rgba(7,20,38,.55); }
+.pvb-tb > div { padding: 12px 16px 13px; }
+.pvb-tb > div + div { border-left: 1px solid rgba(214,228,255,.14); }
+.pvb-tb small { font-size: var(--t12); color: #8FA5C4; }
+.pvb-tb b { display: block; margin-top: 2px; font-size: var(--t24); font-weight: 300; letter-spacing: -0.03em; line-height: 1.15; }
+.pvb-tb p { display: none; }
+
+/* ---------- C · Together: the headline is the diagram. Nine letters from different makers, aligned only at the end ---------- */
+.pvc .pv-track { height: 400vh; }
+.pvc .pv-stage { display: flex; flex-direction: column; padding: 120px var(--pad) var(--s5); }
+.pvc-h { font-weight: 400; font-size: clamp(52px, 7.4vw, 124px); line-height: .98; letter-spacing: -0.045em; }
+.pvc-h .row { display: block; white-space: nowrap; }
+.pvc-rarely { position: relative; display: inline-block; transition: color .3s; }
+.pvc-rarely::after { content: ""; position: absolute; left: -.03em; right: -.03em; top: .55em; height: .055em; border-radius: .05em; background: var(--blue); transform: scaleX(var(--st, 0)); transform-origin: 0 50%; }
+.pvc-word { display: inline-block; position: relative; isolation: isolate; }
+.pvc-l { position: relative; display: inline-block; transform-origin: 50% 85%; will-change: transform; }
+.pvc-l em { position: absolute; left: 50%; top: 100%; margin-top: .24em; transform: translateX(-50%); font: 500 11px/1 var(--f); letter-spacing: 0; color: var(--slate); white-space: nowrap; opacity: var(--tag, 1); }
+.pvc-dot { color: var(--blue); }
+.pvc-low { margin-top: auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; }
+.pvc-low > div:first-child { grid-column: 1 / span 6; }
+.pvc-cap { position: relative; display: grid; }
+.pvc-cap p { grid-area: 1 / 1; align-self: end; text-wrap: balance; font-weight: 300; font-size: var(--t36); line-height: 1.2; letter-spacing: -0.025em; max-width: 24ch; color: var(--ink); opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity .55s, transform .8s var(--ease), filter .6s; }
+.pvc-cap p b { font-weight: 400; color: var(--blue); }
+.pvc-cap p.on { opacity: 1; transform: none; filter: none; }
+.pvc-cap p.past { opacity: 0; transform: translateY(-22px); filter: blur(8px); }
+.pvc-ticks { display: flex; gap: 6px; margin-bottom: var(--s3); transition: opacity .5s; }
+.pvc-ticks i { width: 28px; height: 2px; border-radius: 2px; background: var(--mist-2); overflow: hidden; position: relative; }
+.pvc-ticks i::after { content: ""; position: absolute; inset: 0; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+.pvc-ticks i.on::after { transform: scaleX(1); }
+.pvc.is-fixed .pvc-ticks { opacity: 0; }
+.pvc-pains { grid-column: 8 / span 5; list-style: none; }
+.pvc-pains li { display: grid; grid-template-columns: 92px 1fr; column-gap: var(--s2); padding: 14px 0; border-top: 1px solid var(--hair); opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .8s var(--ease); transition-delay: calc(var(--k) * 80ms); }
+.pvc-pains li:last-child { border-bottom: 1px solid var(--hair); }
+.pvc.pains-on .pvc-pains li { opacity: 1; transform: none; }
+.pvc-pains small { display: grid; font-size: var(--t12); font-weight: 500; color: var(--alert); padding-top: 4px; }
+.pvc-pains small > span { grid-area: 1 / 1; transition: opacity .4s; }
+.pvc-pains small .t2 { opacity: 0; color: var(--ok); }
+.pvc.is-fixed .pvc-pains small .t1 { opacity: 0; } .pvc.is-fixed .pvc-pains small .t2 { opacity: 1; }
+.pvc-pains b { font-size: var(--t18); font-weight: 500; letter-spacing: -0.015em; }
+.pvc-pains .bad, .pvc-pains .good { grid-column: 2; font-size: var(--t14); color: var(--slate); }
+.pvc-pains .good, .pvc.is-fixed .pvc-pains .bad { display: none; } .pvc.is-fixed .pvc-pains .good { display: block; }
+
+/* ---------- variant switcher ---------- */
+.pvsw { position: fixed; z-index: 45; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 99px; background: rgba(255,255,255,.86); border: 1px solid var(--hair); box-shadow: 0 18px 40px -22px rgba(7,20,38,.5); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); font-size: var(--t12); transition: opacity .5s; }
+body.loading .pvsw { opacity: 0; pointer-events: none; }
+.pvsw > span { padding: 0 10px 0 12px; color: var(--slate); white-space: nowrap; }
+.pvsw button { height: 32px; padding: 0 14px; border-radius: 99px; font-weight: 500; color: var(--slate); white-space: nowrap; transition: background .3s, color .3s; }
+.pvsw button:hover { color: var(--ink); background: var(--mist); }
+.pvsw button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+@media (max-width: 900px) {
+  .pva .pv-stage { grid-template-rows: auto 1fr; padding-top: 96px; }
+  .pva-copy { grid-column: 1 / -1; align-self: start; gap: var(--s3); }
+  .pva-h { font-size: 34px; } .pva-claim { font-size: var(--t18); }
+  .pva-field { grid-column: 1 / -1; margin-top: var(--s3); }
+  .tst { --tw: min(280px, 86vw); }
+  .pvb .pv-stage { padding: 84px 12px 12px; }
+  .pvb-panel { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .pvb-copy { border-right: 0; padding: 22px 20px 0; }
+  .pvb-copy .lede, .pvb-tb, .pvb-head { display: none; }
+  .pvb-list li:not(.on) { display: none; }
+  .pvb-dw { padding: 8px 10px 12px; }
+  .pvc .pv-stage { padding-top: 104px; }
+  .pvc-h { font-size: 12.4vw; } .pvc-h .row { white-space: normal; }
+  .pvc-low { grid-template-columns: 1fr; row-gap: var(--s3); }
+  .pvc-low > div:first-child, .pvc-pains { grid-column: 1; } .pvc-cap p { font-size: var(--t24); }
+  .pvc-pains li { grid-template-columns: 1fr; padding: 10px 0; } .pvc-pains .bad, .pvc-pains .good { grid-column: 1; }
+  .pvsw > span { display: none; } .pvsw button { padding: 0 10px; }
+  .pvsw { max-width: calc(100vw - 16px); overflow-x: auto; }
+  .pvv-copy .h2 { font-size: 40px; } .pvv-cap p { font-size: var(--t18); } .pvv-fixed { grid-template-columns: 1fr; row-gap: 10px; }
+  .pvl-top .h2, .pvl-side { grid-column: 1 / -1; } .pvl-side .pva-claim { display: none; } .pvl-top { row-gap: var(--s2); }
+  .pva4 .pv-stage { grid-template-rows: auto 1fr; } .pvp-wrap { grid-column: 1 / -1; } .pvp-phone { height: 52vh; } .pva4 .pva-claim { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pvb-svg .b-halo { animation: none; } }
+
 </style>
+<script>(function(){var v=null;try{v=new URLSearchParams(location.search).get("problem")||localStorage.getItem("olivaw-problem")}catch(e){}document.documentElement.dataset.prob=/^(current|a|a2|a3|a4|b|c)$/.test(v||"")?v:"current";})();</script>
 </head>
 <body class="loading">
 
@@ -744,6 +1018,149 @@ h1 .ln > span { display: block; transform: translateY(112%); }
     </div>
   </div>
 </section>
+
+<!-- ============ 3 · PROBLEM VARIANTS (A · B · C). The switcher at the bottom picks which one shows ============ -->
+<section class="pv pva" data-pv="a" aria-labelledby="pvaH">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <div class="pva-copy">
+        <h2 class="h2 pva-h swapx pv-in" id="pvaH"><span class="t1">Your robots work. Just rarely <span class="ac">together</span>.</span><span class="t2" aria-hidden="true">One <span class="ac">platform</span> for every robot, lift and door.</span></h2>
+        <p class="pva-meter swapx pv-in" style="--d:1"><span class="t1 mt"><i></i><span><b class="pva-n">0</b> alerts across <b>5</b> apps</span></span><span class="t2 mt" aria-hidden="true"><i></i><span><b>0</b> waiting. One place for every alert.</span></span></p>
+        <p class="pva-claim swapx pv-in" style="--d:2"><span class="t1"><span class="s">Robot fleets are growing, but every one of <b>450+ robot makers</b> ships its own app and cloud.</span> <span class="s">Every <b>new site</b> repeats the same integration work.</span> <span class="s">Every <b>replacement</b> starts from zero.</span> <span class="s">And every lift and door integration stays tied to the robot <b>brand</b> instead of the building.</span></span><span class="t2" aria-hidden="true">Mixed fleets, lifts and doors, one workspace.</span></p>
+        <ul class="pv-sr"><li>Access: doors and lifts don't open for robots. With Olivaw, Door 2.14 opens for R-02, based on its role.</li><li>Traffic: two robots meet in one corridor. With Olivaw, R-07 gives way and both tasks stay on time.</li><li>Software: every maker sends alerts to its own app. With Olivaw, one workspace for every robot and alert.</li></ul>
+      </div>
+      <div class="pva-field" aria-hidden="true">
+        <div class="pva-ol">
+          <div class="ol-top"><svg viewBox="0 0 40 40"><use href="#omark"/></svg><b>Olivaw</b><span>Building A</span><span class="pv-live"><i></i>Live</span></div>
+          <div class="ol-body">
+            <div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Access, fixed</small><p>Door 2.14 opens for R-02, based on its role.</p></div></div>
+            <div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Traffic, fixed</small><p>R-07 gives way and both tasks stay on time.</p></div></div>
+            <div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div>
+          </div>
+          <div class="ol-foot"><span>Handled by AI today <b>128</b></span><span>Sent to team <b>2</b></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv pva2" data-pv="a2" aria-labelledby="pva2H">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <div class="pvv-field" aria-hidden="true"></div>
+      <div class="pvv-veil" aria-hidden="true"></div>
+      <div class="pvv-copy">
+        <h2 class="h2 big swapx pv-in" id="pva2H"><span class="t1">Your robots work.<br>Just rarely <span class="ac">together</span>.</span><span class="t2" aria-hidden="true">One <span class="ac">platform</span> for every<br>robot, lift and door.</span></h2>
+        <p class="pva-meter swapx pv-in" style="--d:1"><span class="t1 mt"><i></i><span><b class="pvv-n">0</b> alerts across <b>5</b> apps</span></span><span class="t2 mt" aria-hidden="true"><i></i><span><b>0</b> waiting. One place for every alert.</span></span></p>
+        <ul class="pv-sr"><li>Access: doors and lifts don't open for robots. With Olivaw, Door 2.14 opens for R-02, based on its role.</li><li>Traffic: two robots meet in one corridor. With Olivaw, R-07 gives way and both tasks stay on time.</li><li>Software: every maker sends alerts to its own app. With Olivaw, one workspace for every robot and alert.</li></ul>
+      </div>
+      <div class="pvv-hub" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#omark"/></svg></div>
+      <div class="pvv-cap">
+        <p>Every one of <b>450+ robot makers</b> ships its own app and cloud.</p>
+        <p>Every <b>new site</b> repeats the same integration work.</p>
+        <p>Every <b>replacement</b> starts from zero.</p>
+        <p>Every lift and door integration stays tied to the robot <b>brand</b>, not the building.</p>
+      </div>
+      <div class="pvv-fixed" aria-hidden="true"><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Access, fixed</small><p>Door 2.14 opens for R-02, based on its role.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Traffic, fixed</small><p>R-07 gives way and both tasks stay on time.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pv pva3" data-pv="a3" aria-labelledby="pva3H">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <div class="pvl-top">
+        <h2 class="h2 swapx pv-in" id="pva3H"><span class="t1">Your robots work. Just rarely <span class="ac">together</span>.</span><span class="t2" aria-hidden="true">One <span class="ac">platform</span> for every robot, lift and door.</span></h2>
+        <div class="pvl-side">
+          <p class="pva-meter swapx pv-in" style="--d:1"><span class="t1 mt"><i></i><span><b class="pvl-n">0</b> alerts across <b>5</b> apps</span></span><span class="t2 mt" aria-hidden="true"><i></i><span><b>0</b> waiting. One place for every alert.</span></span></p>
+          <p class="pva-claim pvl-claim swapx pv-in" style="--d:2"><span class="t1"><span class="s">Robot fleets are growing, but every one of <b>450+ robot makers</b> ships its own app and cloud.</span> <span class="s">Every <b>new site</b> repeats the same integration work.</span> <span class="s">Every <b>replacement</b> starts from zero.</span> <span class="s">And every lift and door integration stays tied to the robot <b>brand</b> instead of the building.</span></span><span class="t2" aria-hidden="true">Mixed fleets, lifts and doors, one workspace.</span></p>
+          <ul class="pv-sr"><li>Access: doors and lifts don't open for robots. With Olivaw, Door 2.14 opens for R-02, based on its role.</li><li>Traffic: two robots meet in one corridor. With Olivaw, R-07 gives way and both tasks stay on time.</li><li>Software: every maker sends alerts to its own app. With Olivaw, one workspace for every robot and alert.</li></ul>
+        </div>
+      </div>
+      <div class="pvl-board" aria-hidden="true"><div class="pvl-ol"><div class="ol-top"><svg viewBox="0 0 40 40"><use href="#omark"/></svg><b>Olivaw</b><span>Building A</span><span class="pv-live"><i></i>Live</span></div><div class="ol-body"><div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Access, fixed</small><p>Door 2.14 opens for R-02, based on its role.</p></div></div><div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Traffic, fixed</small><p>R-07 gives way and both tasks stay on time.</p></div></div><div class="ol-row"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div></div><div class="ol-foot"><span>Handled by AI today <b>128</b></span><span>Sent to team <b>2</b></span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pv pva4" data-pv="a4" aria-labelledby="pva4H">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <div class="pva-copy">
+        <h2 class="h2 pva-h swapx pv-in" id="pva4H"><span class="t1">Your robots work. Just rarely <span class="ac">together</span>.</span><span class="t2" aria-hidden="true">One <span class="ac">platform</span> for every robot, lift and door.</span></h2>
+        <p class="pva-meter swapx pv-in" style="--d:1"><span class="t1 mt"><i></i><span><b class="pvp-n">0</b> alerts across <b>5</b> apps</span></span><span class="t2 mt" aria-hidden="true"><i></i><span><b>0</b> waiting. One place for every alert.</span></span></p>
+        <p class="pva-claim pvp-claim swapx pv-in" style="--d:2"><span class="t1"><span class="s">Robot fleets are growing, but every one of <b>450+ robot makers</b> ships its own app and cloud.</span> <span class="s">Every <b>new site</b> repeats the same integration work.</span> <span class="s">Every <b>replacement</b> starts from zero.</span> <span class="s">And every lift and door integration stays tied to the robot <b>brand</b> instead of the building.</span></span><span class="t2" aria-hidden="true">Mixed fleets, lifts and doors, one workspace.</span></p>
+        <ul class="pv-sr"><li>Access: doors and lifts don't open for robots. With Olivaw, Door 2.14 opens for R-02, based on its role.</li><li>Traffic: two robots meet in one corridor. With Olivaw, R-07 gives way and both tasks stay on time.</li><li>Software: every maker sends alerts to its own app. With Olivaw, one workspace for every robot and alert.</li></ul>
+      </div>
+      <div class="pvp-wrap" aria-hidden="true">
+        <div class="pvp-phone"><span class="pvp-island"></span>
+          <div class="pvp-screen">
+            <div class="pvp-clock"><span>On call · Building A</span><b>07:42</b></div>
+            <div class="pvp-list"></div>
+            <div class="pvp-ol"><div class="ph"><svg viewBox="0 0 40 40"><use href="#omark"/></svg><b>Olivaw</b><em>now</em></div><div class="pr"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Access, fixed</small><p>Door 2.14 opens for R-02, based on its role.</p></div></div><div class="pr"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Traffic, fixed</small><p>R-07 gives way and both tasks stay on time.</p></div></div><div class="pr"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div><div class="pf">Handled by AI today <b>128</b></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv pvb" data-pv="b" aria-labelledby="pvbH">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <div class="pvb-panel">
+        <div class="pvb-copy">
+          <h2 class="h2 swapx pv-in" id="pvbH"><span class="t1">Your robots work. Just rarely <span class="ac">together</span>.</span><span class="t2" aria-hidden="true">One <span class="ac">platform</span> for every robot, lift and door.</span></h2>
+          <p class="lede swapx pv-in" style="--d:1"><span class="t1">Every robot brings its own app. Nobody connects them to the building.</span><span class="t2" aria-hidden="true">Mixed fleets, lifts and doors, one workspace.</span></p>
+          <ol class="pvb-list pv-in" style="--d:2">
+            <li><button data-i="0"><small><span class="t1">Access</span><span class="t2">Access, fixed</span></small><b>Stuck at the door</b><span class="bad">Doors and lifts don't open for robots.</span><span class="good">Door 2.14 opens for R-02, based on its role.</span></button></li>
+            <li><button data-i="1"><small><span class="t1">Traffic</span><span class="t2">Traffic, fixed</span></small><b>In each other's way</b><span class="bad">Two robots meet in one corridor.</span><span class="good">R-07 gives way and both tasks stay on time.</span></button></li>
+            <li><button data-i="2"><small><span class="t1">Software</span><span class="t2">Software, fixed</span></small><b>Errors in five apps</b><span class="bad">Every maker sends alerts to its own app.</span><span class="good">One workspace for every robot and alert.</span></button></li>
+          </ol>
+        </div>
+        <div class="pvb-dw">
+          <div class="pvb-head" aria-hidden="true"><span>Building A · section through Lift B</span><span>4 robots · 4 makers · 5 apps</span></div>
+          <div class="pvb-svgwrap" aria-hidden="true"><svg class="pvb-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="pvb-tb">
+            <div><small>Robot makers</small><b>450+</b><p>Each with its own interface and cloud.</p></div>
+            <div><small>Integration work</small><b>Every site</b><p>Each building repeats work done elsewhere.</p></div>
+            <div><small>Robot replacement</small><b>From zero</b><p>What a robot learned leaves with the hardware.</p></div>
+            <div><small>Lifts and doors</small><b>Per brand</b><p>Integrations rarely carry over to a new brand.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pv pvc" data-pv="c" aria-labelledby="pvcH">
+  <div class="pv-track">
+    <div class="pv-stage">
+      <h2 class="pvc-h pv-in" id="pvcH"><span class="row">Your robots work.</span><span class="row">Just <span class="pvc-rarely">rarely</span> <span class="pvc-word" aria-label="together."></span></span></h2>
+      <div class="pvc-low">
+        <div>
+          <div class="pvc-ticks pv-in" style="--d:2" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="pvc-cap pv-in" style="--d:3">
+            <p>Every one of <b>450+ robot makers</b> ships its own app and cloud.</p>
+            <p>Every <b>new site</b> repeats the same integration work.</p>
+            <p>Every <b>replacement</b> starts from zero.</p>
+            <p>Every lift and door integration stays tied to the robot <b>brand</b>, not the building.</p>
+            <p>One <b>platform</b> for every robot, lift and door.</p>
+          </div>
+        </div>
+        <ul class="pvc-pains">
+          <li style="--k:0"><small><span class="t1">Access</span><span class="t2">Access, fixed</span></small><b>Stuck at the door</b><span class="bad">Doors and lifts don't open for robots.</span><span class="good">Door 2.14 opens for R-02, based on its role.</span></li>
+          <li style="--k:1"><small><span class="t1">Traffic</span><span class="t2">Traffic, fixed</span></small><b>In each other's way</b><span class="bad">Two robots meet in one corridor.</span><span class="good">R-07 gives way and both tasks stay on time.</span></li>
+          <li style="--k:2"><small><span class="t1">Software</span><span class="t2">Software, fixed</span></small><b>Errors in five apps</b><span class="bad">Every maker sends alerts to its own app.</span><span class="good">One workspace for every robot and alert.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pvsw" role="group" aria-label="Problem section variant">
+  <span>Problem section</span>
+  <button data-v="current">Current</button><button data-v="a">A1 · Storm</button><button data-v="a2">A2 · Vortex</button><button data-v="a3">A3 · Five apps</button><button data-v="a4">A4 · Phone</button><button data-v="b">B · Section</button><button data-v="c">C · Together</button>
+</div>
 
 <section class="platform" id="platform">
   <div class="pl-head grid">
@@ -1820,7 +2237,7 @@ const logo = (f) => LOGO[f] || new URL(`assets/logos/${f}`, document.baseURI).hr
 /* ---------------- smooth scroll ---------------- */
 let lenis = null;
 if (!window.__NOLENIS && window.Lenis) {
-  lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+  lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true }); window.__lenis = lenis;
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   lenis.stop();
@@ -2156,5 +2573,367 @@ hero.intro({ onUi: (skip) => {
 
 })();
 </script>
+
+<script type="module">
+/* ---------------- 3 · problem variants: A1 to A4 (alert storm family), B · Cross-section, C · Together ----------------
+   Each variant is one sticky stage scrubbed by scroll: render(p) is a pure function of progress, so scrolling
+   back plays everything in reverse. The switcher stores the pick in localStorage and ?problem=. */
+await (document.fonts ? document.fonts.ready : 0);
+const gsap = window.gsap, ST = window.ScrollTrigger;
+const root = document.documentElement;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const eOut = (t) => 1 - Math.pow(1 - t, 3);
+const eIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(",")})`; };
+const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const IMG = window.__ROBOT_IMG || {};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isOn = (sec) => root.dataset.prob === sec.dataset.pv;
+const scrollToY = (y, immediate) => (window.__lenis ? window.__lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.4, force: true }) : scrollTo({ top: y, behavior: immediate ? "instant" : "smooth" }));
+
+/* drive a variant: scroll progress is scrubbed (eased like the rest of the page) and fed to render */
+function drive(sec, render, extra = {}) {
+  const track = $(".pv-track", sec), o = { p: 0 };
+  const draw = () => isOn(sec) && render(o.p);
+  const tw = gsap.to(o, { p: 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: reduce ? true : 1.2, onRefresh: () => { extra.measure && extra.measure(); draw(); } } });
+  const st = tw.scrollTrigger;
+  ST.create({ trigger: sec, start: "top 72%", onEnter: () => sec.classList.add("entered") });
+  ST.create({ trigger: track, start: "top bottom", end: "bottom top", onToggle: (s) => extra.active && extra.active(s.isActive && isOn(sec)) });
+  render(0);
+  return { st, at: (p) => st.start + (st.end - st.start) * p };
+}
+
+/* ---------- shared alert data for the alert storm variants (A1 to A4) ---------- */
+const APP = {
+  A: { n: "Cleaning app", m: "Maker A", c: "#14A394", img: "cleaner" }, B: { n: "Delivery app", m: "Maker B", c: "#D98E12", img: "delivery" },
+  C: { n: "Inspection app", m: "Maker C", c: "#7660E8", img: "dog" }, D: { n: "Cleaning app", m: "Maker D", c: "#D9507F", img: "cleaner" },
+  L: { n: "Lift portal", m: "Lift B", c: "#6F86A8", img: null },
+};
+const MSG = [
+  ["B", "R-02 waiting at Door 2.14", "The door did not open. Retry 3 of 5."], ["A", "R-04 stopped in main corridor", "Path blocked by another robot."],
+  ["L", "Unknown device at Lift B", "No robot interface on this lift."], ["D", "R-07 stopped in main corridor", "Path blocked by another robot."],
+  ["C", "R-03 route paused", "Fire door closed on Level 3."], ["B", "Delivery running late", "Level 3 not reachable without the lift."],
+  ["A", "Cleaning paused in the lobby", "Zone locked after 18:00."], ["C", "Thermal check incomplete", "Area 2.1 could not be reached."],
+  ["L", "Lift B in service mode", "Robots were not told."], ["D", "R-07 battery at 18%", "Its dock is behind a closed door."],
+  ["B", "R-02 needs help", "Ask someone to open Door 2.14."], ["A", "Map out of date", "Floor 1 changed since the last sync."],
+  ["D", "Cleaning skipped", "Another robot was in the corridor."], ["C", "Report not sent", "Inspection upload failed."],
+  ["B", "Retry limit reached", "Delivery to Room 3.08 cancelled."], ["L", "Lift call rejected", "Car B is reserved for staff."],
+  ["A", "R-04 needs a new route", "Corridor blocked for 6 min."], ["D", "R-07 waiting for clearance", "Two robots, one corridor."],
+];
+const N_MSG = MSG.length;
+const LIFT = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.5h10v11H3zM6 7l2-2 2 2M6 9l2 2 2-2"/></svg>`;
+const appIcon = (A) => (A.img && IMG[A.img] ? `<img src="${IMG[A.img]}" alt="">` : LIFT);
+const toastHTML = ([a, t, d], style = "") => { const A = APP[a]; return `<div class="tst" style="--c:${A.c};${style}"><span class="ic">${appIcon(A)}</span><span class="tx"><small><i></i><b>${A.n}</b>${A.m}<em>now</em></small><strong>${t}</strong><span class="d">${d}</span></span></div>`; };
+const shuffle = (arr, r) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const arrive = (i, p, from = 0.05, span = 0.5, len = 0.045) => { const a = from + (i / N_MSG) * span; return { a, k: eOut(seg(p, a, a + len)) }; };
+const fade = (el, q, dy = 10) => { el.style.opacity = q.toFixed(3); el.style.transform = `translateY(${((1 - q) * dy).toFixed(1)}px)`; };
+
+/* ======================= A1 · Alert storm ======================= */
+function variantA(sec) {
+  const field = $(".pva-field", sec), card = $(".pva-ol", sec), rows = $$(".ol-row", sec), sents = $$(".pva-claim .s", sec), nEl = $(".pva-n", sec);
+  // scattered slots: 3 columns x 6 rows with jitter, visited in a shuffled order so each alert lands somewhere new
+  const r = rng(11), slots = [];
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 3; col++) slots.push({ x: clamp(col / 2 + (r() - 0.5) * 0.16, 0, 1), y: clamp(row / 5 + (r() - 0.5) * 0.1, 0, 1), rot: (r() - 0.5) * 5 });
+  shuffle(slots, r);
+  field.insertAdjacentHTML("afterbegin", MSG.map((m, i) => toastHTML(m, `--x:${slots[i].x.toFixed(3)};--y:${slots[i].y.toFixed(3)};z-index:${i + 1}`)).join(""));
+  const T = $$(".tst", field), N = T.length;
+  let vec = [];
+  const measure = () => { const c = card.offsetLeft + card.offsetWidth / 2, m = card.offsetTop + card.offsetHeight / 2; vec = T.map((t) => [c - (t.offsetLeft + t.offsetWidth / 2), m - (t.offsetTop + t.offsetHeight / 2)]); };
+  measure();
+  const render = (p) => {
+    const fix = eIO(seg(p, 0.6, 0.8));
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
+    let shown = 0;
+    T.forEach((t, i) => {
+      const { a, k } = arrive(i, p, 0.04, 0.46);
+      if (k > 0.5) shown++;
+      // the fold: newest first, spread over a long stretch of scroll so it reads as one slow gather
+      const c0 = 0.55 + (N - 1 - i) * 0.0065, c = eIO(seg(p, c0, c0 + 0.13));
+      const age = seg(p, a + 0.04, a + 0.4), s = slots[i];
+      t.style.opacity = (k * (1 - c * c)).toFixed(3); t.style.setProperty("--age", age.toFixed(3));
+      t.style.transform = `translate(${(vec[i][0] * c).toFixed(1)}px, ${((1 - k) * 28 + vec[i][1] * c).toFixed(1)}px) rotate(${(s.rot * (1 - c)).toFixed(2)}deg) scale(${((0.94 + 0.06 * k) * (1 - 0.6 * c)).toFixed(3)})`;
+      t.style.filter = k < 1 || c > 0 ? `blur(${((1 - k) * 8 + c * 3).toFixed(1)}px)` : "";
+    });
+    nEl.textContent = shown;
+    const ck = eOut(seg(p, 0.66, 0.82));
+    card.style.opacity = ck.toFixed(3);
+    card.style.transform = `translateY(${((1 - ck) * 28).toFixed(1)}px) scale(${(0.93 + 0.07 * ck).toFixed(3)})`;
+    rows.forEach((rw, i) => fade(rw, eOut(seg(p, 0.74 + i * 0.035, 0.84 + i * 0.035))));
+  };
+  drive(sec, render, { measure });
+}
+
+/* ======================= A2 · Vortex: the storm fills the screen, then spirals into the Olivaw mark ======================= */
+function variantA2(sec) {
+  const stage = $(".pv-stage", sec), field = $(".pvv-field", sec), hub = $(".pvv-hub", sec), caps = $$(".pvv-cap p", sec), cols = $$(".pvv-fixed > div", sec), nEl = $(".pvv-n", sec);
+  const r = rng(23), LIST = MSG.concat(MSG.slice(0, 10)), N = LIST.length;
+  const spots = shuffle(LIST.map((_, i) => ({ th: (i / N) * Math.PI * 2 + (r() - 0.5) * 0.45, rr: 0.42 + r() * 0.68, dz: r(), rot: (r() - 0.5) * 6 })), r);
+  field.innerHTML = LIST.map((m) => toastHTML(m)).join("");
+  const T = $$(".tst", field);
+  let W = 0, H = 0, cx = 0, cy = 0, P = [];
+  const measure = () => {
+    W = stage.clientWidth; H = stage.clientHeight; cx = W / 2; cy = H * 0.58;
+    P = spots.map((s) => {
+      const x = clamp(cx + Math.cos(s.th) * W * 0.46 * s.rr, 184, W - 184), y = clamp(cy + Math.sin(s.th) * H * 0.5 * s.rr, 110, H - 70);
+      const behind = (y < H * 0.46 || y > H * 0.8) && Math.abs(x - cx) < W * 0.3; // alerts behind the headline and caption stay far and soft
+      return { x, y, d: behind ? 0.35 : 0.62 + s.dz * 0.38, rot: s.rot };
+    });
+  };
+  measure();
+  const render = (p) => {
+    const fix = eIO(seg(p, 0.62, 0.8));
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    const j = fix > 0.5 ? -1 : clamp(Math.floor((p - 0.02) / 0.13), 0, 3);
+    caps.forEach((c, i) => { c.classList.toggle("on", i === j); c.classList.toggle("past", j === -1 || i < j); });
+    let shown = 0;
+    T.forEach((t, i) => {
+      const a = 0.04 + (i / N) * 0.48, k = eOut(seg(p, a, a + 0.05)), q = P[i];
+      if (k > 0.5) shown++;
+      const c0 = 0.54 + (i / N) * 0.08, c = eIO(seg(p, c0, c0 + 0.16));
+      const dx = q.x - cx, dy = q.y - cy, swell = 1 + 0.05 * seg(p, a, 0.56);
+      const ang = Math.atan2(dy, dx) + c * 1.9, rad = Math.hypot(dx, dy) * swell * (1 - c);
+      const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad + (1 - k) * 30;
+      const sc = (0.7 + 0.3 * q.d) * (0.94 + 0.06 * k) * (1 - 0.82 * c);
+      t.style.transform = `translate(${(x - 152).toFixed(1)}px, ${(y - 42).toFixed(1)}px) rotate(${(q.rot * (1 - c) + c * 24).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      t.style.opacity = (k * (0.45 + 0.55 * q.d) * (1 - c * c)).toFixed(3);
+      t.style.filter = `blur(${((1 - q.d) * 3.2 + (1 - k) * 6 + c * 4).toFixed(1)}px)`;
+      t.style.zIndex = Math.round(q.d * 20);
+    });
+    nEl.textContent = shown;
+    const h = eOut(seg(p, 0.6, 0.74));
+    hub.style.opacity = h.toFixed(3);
+    hub.style.transform = `translate(-50%, -50%) scale(${(0.4 + 0.6 * h).toFixed(3)})`;
+    cols.forEach((c, i) => fade(c, eOut(seg(p, 0.72 + i * 0.04, 0.82 + i * 0.04)), 16));
+  };
+  drive(sec, render, { measure });
+}
+
+/* ======================= A3 · Five apps: one column per app fills up, then the five merge into one ======================= */
+function variantA3(sec) {
+  const board = $(".pvl-board", sec), sents = $$(".pvl-claim .s", sec), nEl = $(".pvl-n", sec), ol = $(".pvl-ol", sec), olRows = $$(".pvl-ol .ol-row", sec);
+  const ORDER = ["A", "B", "C", "D", "L"];
+  board.insertAdjacentHTML("afterbegin", ORDER.map((k) => { const A = APP[k]; return `<div class="pvl-lane" style="--c:${A.c}"><div class="lh"><span class="ic">${appIcon(A)}</span><span class="tx"><b>${A.n}</b><em>${A.m}</em></span><span class="ct">0</span></div><div class="lb"></div></div>`; }).join(""));
+  const lanes = $$(".pvl-lane", board), cts = lanes.map((l) => $(".ct", l)), txs = lanes.map((l) => $(".tx", l)), lhs = lanes.map((l) => $(".lh", l));
+  const R = MSG.map(([a, t, d], i) => { const li = ORDER.indexOf(a), lb = $(".lb", lanes[li]); lb.insertAdjacentHTML("beforeend", `<div class="lrow"><strong>${t}</strong><span>${d}</span></div>`); return { el: lb.lastElementChild, li, i }; });
+  const RH = 64, G = 8;
+  let BW = 0;
+  const measure = () => { BW = board.clientWidth; };
+  measure();
+  const render = (p) => {
+    const fix = eIO(seg(p, 0.6, 0.8));
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
+    const K = R.map((r) => arrive(r.i, p, 0.05, 0.46, 0.05).k);
+    let shown = 0; const cnt = [0, 0, 0, 0, 0];
+    R.forEach((r, n) => {
+      const k = K[n]; if (k > 0.5) { shown++; cnt[r.li]++; }
+      let y = 0; R.forEach((o, m) => { if (o.li === r.li && m > n) y += K[m] * (RH + G); });
+      const out = eIO(seg(p, 0.52 + r.li * 0.01, 0.62 + r.li * 0.01));
+      r.el.style.opacity = (k * (1 - out)).toFixed(3);
+      r.el.style.transform = `translateY(${(y - (1 - k) * 22 + out * 18).toFixed(1)}px) scale(${(0.97 + 0.03 * k).toFixed(3)})`;
+    });
+    nEl.textContent = shown;
+    cts.forEach((c, i) => { c.textContent = cnt[i]; c.classList.toggle("hot", cnt[i] > 0 && fix < 0.5); });
+    // the columns drop their names, then their five app icons slide together into one stack and hand over to Olivaw
+    const gap = 16, w = (BW - gap * 4) / 5, wm = Math.min(460, BW * 0.4), lm = (BW - wm) / 2, m = eIO(seg(p, 0.6, 0.74)), hide = eIO(seg(p, 0.57, 0.63));
+    lanes.forEach((l, i) => {
+      l.style.left = `${lerp(i * (w + gap), BW / 2 - 17 + (i - 2) * 26, m).toFixed(1)}px`; l.style.width = `${lerp(w, 34, m).toFixed(1)}px`;
+      l.style.opacity = (1 - eIO(seg(p, 0.72, 0.78))).toFixed(3); l.style.zIndex = 5 - Math.abs(i - 2);
+      txs[i].style.opacity = cts[i].style.opacity = (1 - hide).toFixed(3);
+      lhs[i].style.borderBottomColor = `rgba(7,20,38,${(0.14 * (1 - hide)).toFixed(3)})`;
+    });
+    const o = eOut(seg(p, 0.73, 0.84));
+    ol.style.left = `${lm}px`; ol.style.width = `${wm}px`;
+    ol.style.opacity = o.toFixed(3); ol.style.transform = `translateY(${((1 - o) * 24).toFixed(1)}px)`;
+    olRows.forEach((rw, i) => fade(rw, eOut(seg(p, 0.76 + i * 0.035, 0.86 + i * 0.035))));
+  };
+  drive(sec, render, { measure });
+}
+
+/* ======================= A4 · Phone: the on-call phone buzzes with every app, then Olivaw clears it ======================= */
+function variantA4(sec) {
+  const phone = $(".pvp-phone", sec), list = $(".pvp-list", sec), ol = $(".pvp-ol", sec), olRows = $$(".pvp-ol .pr", sec), sents = $$(".pvp-claim .s", sec), nEl = $(".pvp-n", sec);
+  list.innerHTML = MSG.map(([a, t, d]) => { const A = APP[a]; return `<div class="pn" style="--c:${A.c}"><span class="ic">${appIcon(A)}</span><span class="tx"><small><b>${A.n}</b><em>now</em></small><strong>${t}</strong><span>${d}</span></span></div>`; }).join("");
+  const P = $$(".pn", list), N = P.length, NH = 72, G = 8, VIS = 5;
+  const render = (p) => {
+    const fix = eIO(seg(p, 0.6, 0.8));
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
+    const K = P.map((_, i) => arrive(i, p, 0.05, 0.46, 0.035));
+    let shown = 0, buzz = 0;
+    P.forEach((el, i) => {
+      const { a, k } = K[i]; if (k > 0.5) shown++;
+      const l = seg(p, a, a + 0.03); if (l > 0 && l < 1) buzz += Math.sin(l * Math.PI * 9) * (1 - l);
+      let depth = 0; for (let j = i + 1; j < N; j++) depth += K[j].k;
+      // newest on top; past five they tuck into a stack like a real lock screen
+      const extra = Math.max(0, depth - (VIS - 1));
+      let y = Math.min(depth, VIS - 1) * (NH + G) + Math.min(extra, 2) * 9, sc = 1 - 0.045 * Math.min(extra, 3), op = k * (1 - clamp(extra - 2, 0, 1));
+      const out = eIO(seg(p, 0.56 + (i / N) * 0.06, 0.68 + (i / N) * 0.06));
+      y -= out * 150; op *= 1 - out;
+      el.style.opacity = op.toFixed(3);
+      el.style.transform = `translateY(${(y - (1 - k) * 26).toFixed(1)}px) scale(${(sc * (0.95 + 0.05 * k)).toFixed(3)})`;
+      el.style.zIndex = i + 1;
+      el.classList.toggle("tuck", extra > 0.35);
+    });
+    nEl.textContent = shown;
+    phone.style.transform = reduce ? "" : `translateX(${(buzz * 4).toFixed(2)}px) rotate(${(buzz * 0.5).toFixed(2)}deg)`;
+    const o = eOut(seg(p, 0.68, 0.8));
+    ol.style.opacity = o.toFixed(3); ol.style.transform = `translateY(${((1 - o) * -20).toFixed(1)}px) scale(${(0.96 + 0.04 * o).toFixed(3)})`;
+    olRows.forEach((rw, i) => fade(rw, eOut(seg(p, 0.74 + i * 0.035, 0.84 + i * 0.035)), 8));
+  };
+  drive(sec, render);
+}
+
+/* ======================= B · Cross-section ======================= */
+function variantB(sec) {
+  const svg = $(".pvb-svg", sec), items = $$(".pvb-list li", sec);
+  const NS = "http://www.w3.org/2000/svg";
+  const FL = { roof: 170, L2: 290, L1: 410, L0: 530 }, X0 = 110, X1 = 890;
+  const CL = [{ x: 170, t: "Maker A cloud" }, { x: 335, t: "Maker B cloud" }, { x: 500, t: "Lift portal" }, { x: 665, t: "Maker C cloud" }, { x: 830, t: "Maker D cloud" }];
+  const BADGE = [3, 4, 2, 2, 3];
+  const RB = [
+    { id: "R-04", img: "cleaner", w: 46, y: FL.L0, x: [150, 252, 300], col: "#14A394", cl: 0 },
+    { id: "R-07", img: "cleaner", w: 46, y: FL.L0, x: [428, 318, 440], col: "#D9507F", cl: 4 },
+    { id: "R-02", img: "delivery", w: 36, y: FL.L1, x: [578, 650, 800], col: "#D98E12", cl: 1 },
+    { id: "R-03", img: "dog", w: 58, y: FL.L2, x: [770, 770, 770], col: "#7660E8", cl: 3 },
+  ];
+  const slab = (y) => `<rect class="b-slab b-dr" x="${X0 - 14}" y="${y}" width="${X1 - X0 + 28}" height="10" pathLength="1"/>`;
+  svg.innerHTML = `
+    <defs><filter id="pvbBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      <pattern id="pvbHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="rgba(214,228,255,.22)" stroke-width="1"/></pattern></defs>
+    <g class="b-bld">
+      <rect x="40" y="540" width="920" height="22" fill="url(#pvbHatch)" opacity=".8"/>
+      <path class="b-ln b-dr" d="M30 540 H970" pathLength="1"/>
+      ${slab(FL.roof - 10)}${slab(FL.L2)}${slab(FL.L1)}${slab(FL.L0)}
+      <path class="b-ln b-dr" d="M${X0} ${FL.roof} V${FL.L0} M${X1} ${FL.roof} V${FL.L0}" pathLength="1"/>
+      <path class="b-ln b-dr" d="M470 ${FL.roof} V${FL.L0} M530 ${FL.roof} V${FL.L0}" pathLength="1"/>
+      <path class="b-lnf" d="M500 ${FL.roof - 10} V${FL.L0 + 10}"/>
+      <path class="b-ln b-dr" d="M700 ${FL.L2 + 10} V${FL.L1 - 92}" pathLength="1"/>
+      <rect class="b-door" x="697" y="${FL.L1 - 92}" width="6" height="92" rx="1"/>
+      <line class="b-cable" x1="500" y1="${FL.roof}" x2="500" y2="0" stroke="rgba(214,228,255,.35)" stroke-width="1"/>
+      <rect class="b-car" x="476" y="0" width="48" height="82" rx="3" fill="rgba(214,228,255,.08)" stroke="rgba(214,228,255,.55)" stroke-width="1.2"/>
+      <text class="b-dim" x="${X0 - 22}" y="${FL.L2 - 6}" text-anchor="end">L2 +7.20</text>
+      <text class="b-dim" x="${X0 - 22}" y="${FL.L1 - 6}" text-anchor="end">L1 +3.60</text>
+      <text class="b-dim" x="${X0 - 22}" y="${FL.L0 - 6}" text-anchor="end">L0 ±0.00</text>
+      <text class="b-lbl" x="500" y="584" text-anchor="middle">Lift B</text>
+      <text class="b-lbl" x="${(X0 + 470) / 2}" y="584" text-anchor="middle">Main corridor</text>
+      <text class="b-lbl" x="712" y="${FL.L1 - 50}">Door 2.14</text>
+      <text class="b-lbl" x="${X1 - 12}" y="${FL.roof + 26}" text-anchor="end">Fire alarm · BMS</text>
+    </g>
+    <g class="b-wires"></g>
+    <g class="b-ol" opacity="0">
+      ${[FL.L2, FL.L1, FL.L0].map((y) => `<path class="b-glow" d="M${X0} ${y - 2} H${X1}" pathLength="1"/><path d="M${X0} ${y - 2} H${X1}" pathLength="1"/>`).join("")}
+      <path class="b-glow" d="M500 ${FL.roof} V${FL.L0}" pathLength="1"/><path d="M500 ${FL.roof} V${FL.L0}" pathLength="1"/>
+      <circle class="b-halo" cx="500" cy="${FL.roof - 4}" r="22"/>
+      <circle cx="500" cy="${FL.roof - 4}" r="22" fill="#fff"/><use href="#omark" x="484" y="${FL.roof - 20}" width="32" height="32"/>
+    </g>
+    <g class="b-bots">${RB.map((b) => `<g class="b-bot"><ellipse class="b-pad" cx="0" cy="${b.y - 1}" rx="${b.w * 0.62}" ry="4" fill="#5AA3FF" opacity="0" filter="url(#pvbBlur)"/><image href="${IMG[b.img] || ""}" x="${-b.w / 2}" y="${b.y - 64}" width="${b.w}" height="64" preserveAspectRatio="xMidYMax meet"/><circle cx="${-b.w / 2 - 2}" cy="${b.y - 78}" r="3" fill="${b.col}"/><text class="b-rid" x="${-b.w / 2 + 5}" y="${b.y - 74}">${b.id}</text></g>`).join("")}</g>
+    <g class="b-clouds">${CL.map((c, i) => `<g class="b-cl" transform="translate(${c.x - 66} 40)"><rect width="132" height="32" rx="16"/><text x="66" y="20.5" text-anchor="middle">${c.t}</text><g class="b-bdg" transform="translate(128 2)" opacity="0"><circle r="9"/><text y="3.8" text-anchor="middle">0</text></g></g>`).join("")}</g>
+    <foreignObject class="pvb-mkfo mk0" x="712" y="${FL.L1 - 104}" width="260" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="justify-content:flex-start"><div class="pvb-mk"><span>×</span>Door 2.14 stays closed for R-02</div></div></foreignObject>
+    <foreignObject class="pvb-mkfo mk1" x="150" y="${FL.L1 + 26}" width="280" height="34"><div xmlns="http://www.w3.org/1999/xhtml"><div class="pvb-mk"><span>!</span>Two robots, one corridor</div></div></foreignObject>
+    <foreignObject class="pvb-mkfo mk2" x="360" y="84" width="280" height="34"><div xmlns="http://www.w3.org/1999/xhtml"><div class="pvb-mk"><span>!</span>Errors in five apps</div></div></foreignObject>`;
+  const dr = $$(".b-dr", svg), door = $(".b-door", svg), car = $(".b-car", svg), cable = $(".b-cable", svg), ol = $(".b-ol", svg), olp = $$(".b-ol path", svg);
+  const bots = $$(".b-bot", svg), pads = $$(".b-pad", svg), clouds = $$(".b-cl", svg), bdg = $$(".b-bdg", svg), mks = [0, 1, 2].map((i) => $(".mk" + i, svg));
+  dr.forEach((d) => { d.style.strokeDasharray = "1 1"; });
+  olp.forEach((d) => { d.style.strokeDasharray = "1 1"; });
+  // one wire per robot plus the lift, each rising through the roof to its own cloud
+  const wires = $(".b-wires", svg);
+  const W = [...RB.map((b) => ({ col: b.col, cl: b.cl })), { col: "#8FA3BF", cl: 2 }].map((w) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", "b-wire"); p.setAttribute("stroke", w.col); p.setAttribute("pathLength", "1"); p.style.strokeDasharray = "1 1"; wires.appendChild(p); const k = document.createElementNS(NS, "circle"); k.setAttribute("r", "2.6"); k.setAttribute("fill", w.col); wires.appendChild(k); return { ...w, p, k }; });
+  let wireOn = 0, raf = 0;
+  const wirePath = (x, y, cx) => `M${x} ${y} V${FL.roof - 16} C${x} ${FL.roof - 58} ${cx} ${FL.roof - 46} ${cx} 72`;
+  const packets = (t) => { W.forEach((w, i) => { const L = w.p.getTotalLength(), q = ((t / 2600 + i * 0.23) % 1); const pt = w.p.getPointAtLength(L * (1 - q)); w.k.setAttribute("cx", pt.x); w.k.setAttribute("cy", pt.y); w.k.setAttribute("opacity", wireOn > 0.98 ? 0.9 : 0); }); };
+  const loop = (t) => { packets(t); raf = requestAnimationFrame(loop); };
+  const active = (on) => { cancelAnimationFrame(raf); raf = 0; if (on && !reduce) raf = requestAnimationFrame(loop); };
+  const render = (p) => {
+    const draw = eOut(seg(p, 0, 0.1)), fix = eIO(seg(p, 0.68, 0.84));
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    const beat = fix > 0.5 ? -1 : p < 0.32 ? 0 : p < 0.52 ? 1 : 2;
+    items.forEach((li, i) => li.classList.toggle("on", beat === -1 || beat === i));
+    dr.forEach((d) => { d.style.strokeDashoffset = 1 - draw; });
+    $(".b-bld", svg).style.opacity = 0.35 + 0.65 * draw;
+    // robots move: access beat, traffic beat, then the fix
+    const bA = eIO(seg(p, 0.14, 0.26)), bT = eIO(seg(p, 0.34, 0.46)), go2 = eIO(seg(p, 0.75, 0.86)), back7 = eIO(seg(p, 0.72, 0.8)), go4 = eIO(seg(p, 0.78, 0.9));
+    const X = [lerp(lerp(RB[0].x[0], RB[0].x[1], bT), RB[0].x[2], go4), lerp(lerp(RB[1].x[0], RB[1].x[1], bT), RB[1].x[2], back7), lerp(lerp(RB[2].x[0], RB[2].x[1], bA), RB[2].x[2], go2), RB[3].x[0]];
+    const bo = seg(p, 0.03, 0.1);
+    bots.forEach((g, i) => { g.setAttribute("transform", `translate(${X[i].toFixed(1)} 0)`); g.style.opacity = bo; });
+    pads.forEach((e) => e.setAttribute("opacity", (fix * 0.7).toFixed(2)));
+    // the door: orange while R-02 waits, slides open once Olivaw handles access
+    const open = eIO(seg(p, 0.72, 0.77));
+    door.setAttribute("height", (92 * (1 - open)).toFixed(1));
+    door.setAttribute("fill", fix > 0.3 ? "#5AA3FF" : p > 0.22 ? "#FF7A3D" : "rgba(214,228,255,.55)");
+    // the lift car rides from L0 to L2 after the fix
+    const cy = lerp(FL.L0 - 82, FL.L2 - 82, eIO(seg(p, 0.8, 0.94)));
+    car.setAttribute("y", cy.toFixed(1)); cable.setAttribute("y2", cy.toFixed(1));
+    car.setAttribute("stroke", fix > 0.5 ? "#5AA3FF" : "rgba(214,228,255,.55)");
+    // wires to the clouds: drawn in, then unplugged by the fix
+    wireOn = seg(p, 0.05, 0.15) * (1 - eIO(seg(p, 0.68, 0.76)));
+    W.forEach((w, i) => { const x = i < 4 ? X[i] : 500, y = i < 4 ? RB[i].y - 84 : cy; w.p.setAttribute("d", wirePath(x, y, CL[w.cl].x)); w.p.style.strokeDashoffset = 1 - wireOn; w.p.style.opacity = 0.9; });
+    if (!raf) packets(0);
+    const sw = eIO(seg(p, 0.53, 0.64)), co = seg(p, 0.04, 0.12) * (1 - eIO(seg(p, 0.7, 0.78)));
+    clouds.forEach((c, i) => { c.style.opacity = co; c.classList.toggle("b-hot", sw > 0.15 && fix < 0.5); const n = Math.round(BADGE[i] * sw); bdg[i].setAttribute("opacity", n > 0 ? 1 : 0); bdg[i].lastChild.textContent = n; });
+    // problem markers, one per beat
+    const mk = [seg(p, 0.22, 0.25) * (1 - seg(p, 0.31, 0.33)), seg(p, 0.44, 0.47) * (1 - seg(p, 0.51, 0.53)), seg(p, 0.6, 0.62) * (1 - seg(p, 0.67, 0.69))];
+    mks.forEach((m, i) => { m.style.opacity = mk[i]; m.style.transform = `translateY(${((1 - mk[i]) * 6).toFixed(1)}px)`; });
+    // the Olivaw layer runs along every floor and up the lift core
+    ol.setAttribute("opacity", seg(p, 0.69, 0.73).toFixed(3));
+    const ld = eIO(seg(p, 0.7, 0.82));
+    olp.forEach((d) => { d.style.strokeDashoffset = 1 - ld; });
+  };
+  const d = drive(sec, render, { active });
+  items.forEach((li, i) => $("button", li).addEventListener("click", () => scrollToY(d.at([0.27, 0.48, 0.64][i]))));
+}
+
+/* ======================= C · Together ======================= */
+function variantC(sec) {
+  const word = $(".pvc-word", sec), rarely = $(".pvc-rarely", sec), caps = $$(".pvc-cap p", sec), ticks = $$(".pvc-ticks i", sec);
+  const L = [["t", "#14A394", "Maker A"], ["o", "#D98E12", "Maker B"], ["g", "#6F86A8", "Lift B"], ["e", "#7660E8", "Maker C"], ["t", "#6F86A8", "Door 2.14"], ["h", "#D9507F", "Maker D"], ["e", "#6F86A8", "Fire alarm"], ["r", "#6F86A8", "BMS"]];
+  word.innerHTML = L.map(([ch, c, tag]) => `<span class="pvc-l" style="--c:${c};color:${c}" aria-hidden="true">${ch}<em>${tag}</em></span>`).join("") + `<span class="pvc-dot" aria-hidden="true">.</span>`;
+  const ls = $$(".pvc-l", word), r = rng(5);
+  const W = [700, 300, 560, 340, 640, 420, 300, 600], SC = [1.08, 0.88, 1.12, 0.92, 1.0, 1.1, 0.86, 1.04];
+  const P = ls.map((_, i) => ({ dy: (i % 2 ? 1 : -1) * (0.08 + r() * 0.16), rot: (r() - 0.5) * 12 }));
+  const render = (p) => {
+    const k = 0.5 + 0.5 * eIO(seg(p, 0.04, 0.54)), fix = eIO(seg(p, 0.62, 0.76)), s = k * (1 - fix);
+    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("pains-on", p > 0.5);
+    ls.forEach((l, i) => {
+      const q = P[i];
+      l.style.transform = `translate(${(i * 0.075 * s).toFixed(3)}em, ${(q.dy * s).toFixed(3)}em) rotate(${(q.rot * s).toFixed(2)}deg) scale(${lerp(1, SC[i], s).toFixed(3)})`;
+      l.style.fontWeight = Math.round(lerp(400, W[i], s));
+      l.style.setProperty("--tag", (1 - eIO(seg(p, 0.6, 0.68))).toFixed(3));
+      l.style.color = mix(L[i][1], "#006CF5", fix);
+    });
+    word.querySelector(".pvc-dot").style.transform = `translateX(${(8 * 0.075 * s).toFixed(3)}em)`;
+    const st = eIO(seg(p, 0.78, 0.88));
+    rarely.style.setProperty("--st", st.toFixed(3));
+    rarely.style.color = mix("#071426", "#98A3B3", st);
+    const j = fix > 0.5 ? 4 : clamp(Math.floor((p - 0.0) / 0.14), 0, 3);
+    caps.forEach((c, i) => { c.classList.toggle("on", i === j); c.classList.toggle("past", i < j); });
+    ticks.forEach((t, i) => t.classList.toggle("on", i <= j));
+  };
+  drive(sec, render);
+}
+
+/* ======================= switcher ======================= */
+const secs = { current: $("#problem"), a: $(".pva"), a2: $(".pva2"), a3: $(".pva3"), a4: $(".pva4"), b: $(".pvb"), c: $(".pvc") };
+variantA(secs.a); variantA2(secs.a2); variantA3(secs.a3); variantA4(secs.a4); variantB(secs.b); variantC(secs.c);
+const btns = $$(".pvsw button");
+const apply = (v, jump) => {
+  if (!secs[v]) v = "current";
+  root.dataset.prob = v;
+  btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  try { localStorage.setItem("olivaw-problem", v); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set("problem", v); history.replaceState(null, "", u);
+  ST.refresh();
+  if (jump) scrollToY(secs[v].getBoundingClientRect().top + scrollY, true);
+};
+btns.forEach((b) => b.addEventListener("click", () => apply(b.dataset.v, true)));
+apply(root.dataset.prob, false);
+</script>
+
 </body>
 </html>
