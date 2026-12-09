@@ -619,10 +619,12 @@ html[data-prob="b"] .pv[data-pv="b"], html[data-prob="c"] .pv[data-pv="c"] { hei
 .pv-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .pv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .swapx { display: grid; }
-.swapx > * { grid-area: 1 / 1; transition: opacity .5s, transform .8s var(--ease), filter .6s; }
-.swapx > .t2 { opacity: 0; transform: translateY(16px); filter: blur(6px); }
-.is-fixed .swapx > .t1 { opacity: 0; transform: translateY(-16px); filter: blur(6px); }
-.is-fixed .swapx > .t2 { opacity: 1; transform: none; filter: none; }
+/* swaps are handovers: the outgoing line clears quickly, then the incoming one arrives (the delay sits on whichever is arriving) */
+.swapx > * { grid-area: 1 / 1; transition: opacity .7s var(--ease) .42s, transform 1s var(--ease) .42s, filter .7s var(--ease) .42s; }
+.swapx > .t2 { opacity: 0; transform: translateY(16px); filter: blur(6px); transition: opacity .3s ease-in, transform .4s ease-in, filter .3s ease-in; }
+.is-fixed .swapx > .t1 { opacity: 0; transform: translateY(-16px); filter: blur(6px); transition: opacity .3s ease-in, transform .4s ease-in, filter .3s ease-in; }
+.is-fixed .swapx > .t2 { opacity: 1; transform: none; filter: none; transition: opacity .7s var(--ease) .42s, transform 1s var(--ease) .42s, filter .7s var(--ease) .42s; }
+.swapx.ls > .t1, .swapx.ls > .t2 { opacity: 1; transform: none; filter: none; transition: none; }
 .pv-in { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
 .pv.entered .pv-in { opacity: 1; transform: none; }
 .pv-live { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t12); font-weight: 500; color: var(--ok); }
@@ -695,6 +697,7 @@ html[data-prob="b"] .pv[data-pv="b"], html[data-prob="c"] .pv[data-pv="c"] { hei
 .pvv-fixed > div { display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; padding-top: 18px; border-top: 1px solid var(--hair-2); opacity: 0; }
 .pvv-fixed .ck { grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
 .pvv-fixed .ck svg { width: 14px; height: 14px; }
+.pvv-fixed .nw { white-space: nowrap; }
 .pvv-fixed small { font-size: var(--t12); font-weight: 500; color: var(--ok); }
 .pvv-fixed p { margin-top: 2px; font-size: var(--t16); line-height: 1.45; color: var(--ink); text-wrap: balance; }
 
@@ -1061,7 +1064,7 @@ body.loading .pvsw { opacity: 0; pointer-events: none; }
         <p>Every <b>replacement</b> starts from zero.</p>
         <p>Every lift and door integration stays tied to the robot <b>brand</b>, not the building.</p>
       </div>
-      <div class="pvv-fixed" aria-hidden="true"><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Access, fixed</small><p>Door 2.14 opens for R-02, based on its role.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Traffic, fixed</small><p>R-07 gives way and both tasks stay on time.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div>
+      <div class="pvv-fixed" aria-hidden="true"><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Access, fixed</small><p>Door 2.14 opens for <span class="nw">R-02</span>, based on its role.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Traffic, fixed</small><p><span class="nw">R-07</span> gives way and both tasks stay on time.</p></div><div><span class="ck"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Software, fixed</small><p>One workspace for every robot and alert.</p></div></div>
     </div>
   </div>
 </section>
@@ -2596,6 +2599,9 @@ const isOn = (sec) => root.dataset.prob === sec.dataset.pv;
 const scrollToY = (y, immediate) => (window.__lenis ? window.__lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.4, force: true }) : scrollTo({ top: y, behavior: immediate ? "instant" : "smooth" }));
 
 /* drive a variant: scroll progress is scrubbed (eased like the rest of the page) and fed to render */
+// the heading hands over around the Olivaw element: the problem heading leaves as soon as Olivaw starts to appear (a),
+// the answer heading arrives once Olivaw is fully in place (b). In between, the stage belongs to Olivaw alone.
+const headMark = (sec, p, a, b) => { sec.classList.toggle("h-out", p > a); sec.classList.toggle("h-in", p >= b); };
 function drive(sec, render, extra = {}) {
   const track = $(".pv-track", sec), o = { p: 0 };
   const draw = () => isOn(sec) && render(o.p);
@@ -2646,7 +2652,7 @@ function variantA(sec) {
   measure();
   const render = (p) => {
     const fix = eIO(seg(p, 0.6, 0.8));
-    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("is-fixed", fix > 0.5); headMark(sec, p, 0.66, 0.82);
     sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
     let shown = 0;
     T.forEach((t, i) => {
@@ -2687,7 +2693,7 @@ function variantA2(sec) {
   measure();
   const render = (p) => {
     const fix = eIO(seg(p, 0.62, 0.8));
-    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("is-fixed", fix > 0.5); headMark(sec, p, 0.6, 0.74);
     const j = fix > 0.5 ? -1 : clamp(Math.floor((p - 0.02) / 0.13), 0, 3);
     caps.forEach((c, i) => { c.classList.toggle("on", i === j); c.classList.toggle("past", j === -1 || i < j); });
     let shown = 0;
@@ -2726,7 +2732,7 @@ function variantA3(sec) {
   measure();
   const render = (p) => {
     const fix = eIO(seg(p, 0.6, 0.8));
-    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("is-fixed", fix > 0.5); headMark(sec, p, 0.73, 0.84);
     sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
     const K = R.map((r) => arrive(r.i, p, 0.05, 0.46, 0.05).k);
     let shown = 0; const cnt = [0, 0, 0, 0, 0];
@@ -2762,7 +2768,7 @@ function variantA4(sec) {
   const P = $$(".pn", list), N = P.length, NH = 72, G = 8, VIS = 5;
   const render = (p) => {
     const fix = eIO(seg(p, 0.6, 0.8));
-    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("is-fixed", fix > 0.5); headMark(sec, p, 0.68, 0.8);
     sents.forEach((s, i) => s.classList.toggle("lit", p > 0.02 + i * 0.12));
     const K = P.map((_, i) => arrive(i, p, 0.05, 0.46, 0.035));
     let shown = 0, buzz = 0;
@@ -2851,7 +2857,7 @@ function variantB(sec) {
   const active = (on) => { cancelAnimationFrame(raf); raf = 0; if (on && !reduce) raf = requestAnimationFrame(loop); };
   const render = (p) => {
     const draw = eOut(seg(p, 0, 0.1)), fix = eIO(seg(p, 0.68, 0.84));
-    sec.classList.toggle("is-fixed", fix > 0.5);
+    sec.classList.toggle("is-fixed", fix > 0.5); headMark(sec, p, 0.69, 0.82);
     const beat = fix > 0.5 ? -1 : p < 0.32 ? 0 : p < 0.52 ? 1 : 2;
     items.forEach((li, i) => li.classList.toggle("on", beat === -1 || beat === i));
     dr.forEach((d) => { d.style.strokeDashoffset = 1 - draw; });
@@ -2933,6 +2939,41 @@ const apply = (v, jump) => {
 };
 btns.forEach((b) => b.addEventListener("click", () => apply(b.dataset.v, true)));
 apply(root.dataset.prob, false);
+
+/* ======================= heading swap: the same masked line reveal as every other heading on the page ======================= */
+// Headings rise line by line out of a mask (as in reveals()). At the fix the change is a handover, never a crossfade:
+// the old lines leave upward first, quickly, and only once they are gone do the new lines rise in. Both texts share one
+// grid cell, so letting them move at the same time put two headings on top of each other.
+const IN = { yPercent: 0, rotate: 0, duration: 1.25, ease: "power4.out", stagger: 0.11 };
+const OUT = { yPercent: -115, rotate: 0, duration: 0.5, ease: "power3.in", stagger: 0.045 };
+const BELOW = { yPercent: 115, rotate: 2.5, transformOrigin: "0% 100%" };
+const showing = (l) => Math.abs(gsap.getProperty(l, "yPercent")) < 100; // any part of the line inside its mask
+function headingSwap(h) {
+  const sec = h.closest(".pv"), parts = [$(".t1", h), $(".t2", h)], lines = [[], []];
+  let shown = -1, tl = null; // shown: -1 nothing (before entry, or while Olivaw arrives), 0 the problem line, 1 the answer line
+  h.classList.remove("pv-in"); h.classList.add("ls");
+  const want = () => { const c = sec.classList; return !c.contains("entered") ? -1 : c.contains("h-in") ? 1 : c.contains("h-out") ? -1 : 0; };
+  const settle = () => lines.forEach((ls, i) => ls.length && gsap.set(ls, i === shown ? { yPercent: 0, rotate: 0 } : BELOW));
+  parts.forEach((el, i) => SplitText.create(el, { type: "lines", mask: "lines", linesClass: "rvl", autoSplit: true,
+    onSplit: (self) => { tl && tl.kill(); lines[i] = self.lines; settle(); } }));
+  const update = () => {
+    const w = want(); if (w === shown) return;
+    shown = w; tl && tl.kill();
+    if (reduce) return settle();
+    tl = gsap.timeline();
+    // 1 · whatever is still in view and no longer wanted leaves upward
+    const leaving = lines.flatMap((ls, i) => (i === w ? [] : ls.filter(showing)));
+    if (leaving.length) tl.to(leaving, OUT);
+    if (w < 0) return;
+    // 2 · then the wanted heading rises in; lines caught mid-exit above the mask come back from below instead
+    const coming = lines[w];
+    coming.forEach((l) => { if (gsap.getProperty(l, "yPercent") <= -100) gsap.set(l, BELOW); });
+    tl.to(coming, IN, leaving.length ? ">+0.04" : 0);
+  };
+  new MutationObserver(update).observe(sec, { attributes: true, attributeFilter: ["class"] });
+  update();
+}
+document.fonts.ready.then(() => $$(".pv h2.swapx").forEach(headingSwap));
 </script>
 
 </body>
